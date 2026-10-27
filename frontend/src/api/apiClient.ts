@@ -1,5 +1,4 @@
-export const API_URL = 'http://localhost:5000/api';
-
+export const API_URL = "https://bizmate-ai-backend.onrender.com/api";
 export const getAuthToken = () => localStorage.getItem('bizmate_token');
 export const setAuthToken = (token: string) => localStorage.setItem('bizmate_token', token);
 export const removeAuthToken = () => localStorage.removeItem('bizmate_token');

@@ -9,6 +9,7 @@ import Service from '../models/Service';
 import Staff from '../models/Staff';
 import Customer from '../models/Customer';
 import Appointment from '../models/Appointment';
+import Campaign from '../models/Campaign';
 import mongoose from 'mongoose';
 
 /**
@@ -76,14 +77,15 @@ export const getDemoDataStatusController = async (req: AuthRequest, res: Respons
     }
 
     const businessId = new mongoose.Types.ObjectId(businessIdStr);
-    const [services, staff, customers, appointments] = await Promise.all([
+    const [services, staff, customers, appointments, campaigns] = await Promise.all([
       Service.countDocuments({ businessId, isDemoData: true }),
       Staff.countDocuments({ businessId, isDemoData: true }),
       Customer.countDocuments({ businessId, isDemoData: true }),
       Appointment.countDocuments({ businessId, isDemoData: true }),
+      Campaign.countDocuments({ businessId, isDemoData: true }),
     ]);
 
-    const hasDemoData = services > 0 || staff > 0 || customers > 0 || appointments > 0;
+    const hasDemoData = services > 0 || staff > 0 || customers > 0 || appointments > 0 || campaigns > 0;
 
     return res.status(200).json({
       success: true,
@@ -93,6 +95,7 @@ export const getDemoDataStatusController = async (req: AuthRequest, res: Respons
         staff,
         customers,
         appointments,
+        campaigns,
       },
     });
   } catch (err: any) {

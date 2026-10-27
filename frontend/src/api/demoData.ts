@@ -5,6 +5,7 @@ export interface DemoDataCounts {
   staff: number;
   customers: number;
   appointments: number;
+  campaigns?: number;
 }
 
 export interface DemoDataStatusResponse {

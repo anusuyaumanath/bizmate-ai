@@ -26,14 +26,15 @@ export interface ClearResult {
  */
 export const checkDemoDataExists = async (businessId: string | mongoose.Types.ObjectId): Promise<boolean> => {
   const bId = new mongoose.Types.ObjectId(businessId);
-  const [servicesCount, staffCount, customersCount, appointmentsCount] = await Promise.all([
+  const [servicesCount, staffCount, customersCount, appointmentsCount, campaignsCount] = await Promise.all([
     Service.countDocuments({ businessId: bId, isDemoData: true }),
     Staff.countDocuments({ businessId: bId, isDemoData: true }),
     Customer.countDocuments({ businessId: bId, isDemoData: true }),
     Appointment.countDocuments({ businessId: bId, isDemoData: true }),
+    Campaign.countDocuments({ businessId: bId, isDemoData: true }),
   ]);
 
-  return servicesCount > 0 || staffCount > 0 || customersCount > 0 || appointmentsCount > 0;
+  return servicesCount > 0 || staffCount > 0 || customersCount > 0 || appointmentsCount > 0 || campaignsCount > 0;
 };
 
 /**
@@ -42,10 +43,11 @@ export const checkDemoDataExists = async (businessId: string | mongoose.Types.Ob
 export const seedDemoData = async (businessIdStr: string): Promise<SeedResult> => {
   const businessId = new mongoose.Types.ObjectId(businessIdStr);
 
-  // 1. Duplicate Protection Check
+  // 1. Prevent duplicate demo records when seeding repeatedly
+  // Safely clear any previous demo records for this business first
   const alreadyExists = await checkDemoDataExists(businessId);
   if (alreadyExists) {
-    throw new Error('Demo data already exists for this business. Please clear existing demo data before reloading.');
+    await clearDemoData(businessIdStr);
   }
 
   // 2. Define 8 Demo Services
